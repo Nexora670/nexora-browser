@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'"
+    />
+    <title>Seite nicht erreichbar</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="error.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="term">
+        <div class="head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          nexora&nbsp;:~$&nbsp;fehler
+        </div>
+        <pre><span class="p">&gt;</span> verbinde <span id="err-url">…</span> … <span class="err">fehlgeschlagen</span>
+<span class="p">&gt;</span> <span id="err-detail">Unbekannter Fehler</span></pre>
+      </div>
+      <h1>SEITE NICHT ERREICHBAR</h1>
+      <p>Die Adresse ist offline oder falsch. Prüfe den Namen oder versuche es noch einmal.</p>
+      <a class="btn" id="retry" href="#">ERNEUT VERSUCHEN</a>
+    </div>
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <script src="error.js"></script>
+  </body>
+</html>

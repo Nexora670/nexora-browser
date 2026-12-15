@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Nexora Browser – gemeinsame Gestaltung
+   Design-Tokens, Schriften und CRT-Overlay für Rahmen, Startseite und
+   Fehlerseite. Übernommen von nexora-neon-chi.vercel.app: dunkles
+   CRT-Terminal, warmes Schwarz, Neon-Orange, VT323 + JetBrains Mono.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'VT323';
+  src: url('./fonts/VT323.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0b0908;
+  --bg-2: #0f0c0a;
+  --panel: #13100d;
+  --panel-2: #17130f;
+  --panel-3: #1e1814;
+  --panel-4: #271f19;
+
+  --line: rgba(255, 196, 150, 0.1);
+  --line-2: rgba(255, 196, 150, 0.19);
+
+  --text: #f4ebe0;
+  --dim: #b5a595;
+  --faint: #7f7062;
+  --muted: #5d5045;
+
+  --accent: #ff6b1a;
+  --accent-rgb: 255, 107, 26;
+  --accent-2: #ffb347;
+
+  --ok: #7dff9b;
+  --warn: #ffe066;
+  --danger: #ff5555;
+  --info: #4dd0ff;
+
+  --font-ui: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: 'VT323', 'JetBrains Mono', ui-monospace, monospace;
+
+  --titlebar-h: 38px;
+  --navbar-h: 46px;
+  --statusbar-h: 22px;
+  --rail-w: 62px;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.35);
+  color: #fff;
+}
+
+/* CRT-Scanlines (ausschaltbar über html.no-scanlines) */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.17) 0px,
+    rgba(0, 0, 0, 0.17) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.42);
+}
+
+html.no-scanlines .crt-overlay {
+  display: none;
+}

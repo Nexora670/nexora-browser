@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'"
+    />
+    <title>Nexora Browser</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="titlebar">
+        <div class="brand" id="brand" title="Nexora Browser">
+          <span class="brand-mark">N</span>
+          <span class="brand-name">NEXORA</span>
+          <span class="brand-ver">// v2.0-alpha</span>
+        </div>
+        <div id="tabs" role="tablist" aria-label="Tabs"></div>
+        <button id="new-tab" class="icon-btn title-btn" title="Neuer Tab (Strg+T)" aria-label="Neuer Tab"></button>
+        <div class="win-controls">
+          <button id="win-min" class="win-btn" title="Minimieren" aria-label="Minimieren"></button>
+          <button id="win-max" class="win-btn" title="Maximieren" aria-label="Maximieren"></button>
+          <button id="win-close" class="win-btn close" title="Schließen" aria-label="Schließen"></button>
+        </div>
+      </header>
+
+      <div id="navbar">
+        <div class="nav-group">
+          <button id="nav-back" class="nav-btn" title="Zurück (Alt+←)" aria-label="Zurück"></button>
+          <button id="nav-forward" class="nav-btn" title="Vorwärts (Alt+→)" aria-label="Vorwärts"></button>
+          <button id="nav-reload" class="nav-btn" title="Neu laden (Strg+R)" aria-label="Neu laden"></button>
+        </div>
+        <form id="omnibox-form" class="omnibox" autocomplete="off">
+          <span class="prompt">nexora&nbsp;:~$</span>
+          <input
+            id="omnibox"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            aria-label="Adresse oder Suche"
+            placeholder="URL eingeben oder mit Brave suchen"
+          />
+          <span id="sec-chip" class="sec-chip start" hidden></span>
+        </form>
+        <button id="shield-btn" class="shield-btn" title="Schutzschild – Werbeblocker" aria-label="Werbeblocker">
+          <span id="shield-icon"></span>
+          <span id="shield-count">0</span>
+        </button>
+        <button id="star-btn" class="icon-btn" title="Als Favorit speichern" aria-label="Favorit"></button>
+        <button id="menu-btn" class="icon-btn" title="Menü" aria-label="Menü"></button>
+      </div>
+      <div id="nav-progress" aria-hidden="true"></div>
+
+      <div id="body">
+        <aside id="sidebar">
+          <nav class="rail" aria-label="Seitenleiste">
+            <button class="rail-btn" data-panel="tabs" title="Tabs"></button>
+            <button class="rail-btn" data-panel="favorites" title="Favoriten"></button>
+            <button class="rail-btn" data-panel="files" title="Nexora Dateien"></button>
+            <button class="rail-btn" data-panel="settings" title="Einstellungen"></button>
+            <div class="rail-spacer"></div>
+            <div class="rail-foot" title="Nexora Browser">v2.0</div>
+          </nav>
+          <section id="panel" class="panel" hidden aria-label="Seitenleisten-Panel">
+            <div class="panel-head">
+              <span class="panel-title" id="panel-title"></span>
+              <span class="panel-meta" id="panel-meta"></span>
+              <button id="panel-close" class="icon-btn sm" title="Panel schließen" aria-label="Panel schließen"></button>
+            </div>
+            <div class="panel-body" id="panel-body"></div>
+          </section>
+        </aside>
+
+        <main id="stage">
+          <div id="view-host" aria-hidden="true"></div>
+          <div id="popup-layer" hidden></div>
+        </main>
+      </div>
+
+      <footer id="statusbar">
+        <span class="sb-item ok"><i class="led"></i>nexora-kern ok</span>
+        <span class="sb-item" id="sb-tab">tab 1/1</span>
+        <span class="sb-item" id="sb-shield">schild: 0 blockiert</span>
+        <span class="sb-item sb-right" id="sb-adblock">filter: startet…</span>
+        <span class="sb-item sb-right" id="sb-clock">--:--</span>
+      </footer>
+    </div>
+
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
