@@ -1,7 +1,7 @@
 {
   "name": "nexora-browser",
   "productName": "Nexora Browser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Nexora Browser – ein Terminal-Browser im Nexora-Stil auf Chromium-Basis (Electron) mit Werbeblocker auf Basis der Brave-Filterlisten.",
   "main": "electron/main.js",
   "private": true,
@@ -54,6 +54,9 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Nexora Browser",

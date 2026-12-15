@@ -529,7 +529,7 @@
   function renderSettingsPanel() {
     if (!S) return;
     settingsKey = settingsSignature();
-    el.panelMeta.textContent = `nexora v${info ? info.version : '1.0.0'}`;
+    el.panelMeta.textContent = `nexora v${info ? info.version : '1.0.1'}`;
     const scan = !!S.settings.scanlines;
     const accentKey = S.settings.accent;
     const swatches = Object.entries(ACCENTS)
@@ -553,7 +553,7 @@
       <div class="swatches">${swatches}</div>
       <div class="sec-label">SYSTEM</div>
       <div class="info-card">
-        <div class="info-row"><span>Browser</span><b>Nexora ${esc(info ? info.version : '1.0.0')}</b></div>
+        <div class="info-row"><span>Browser</span><b>Nexora ${esc(info ? info.version : '1.0.1')}</b></div>
         <div class="info-row"><span>Engine</span><b>Chromium ${esc(info ? info.chrome : '')}</b></div>
         <div class="info-row"><span>Laufzeit</span><b>Electron ${esc(info ? info.electron : '')}</b></div>
         <div class="info-row"><span>Werbeblocker</span><b class="${ad.error ? '' : 'ok'}">${ad.error ? 'nicht geladen' : ad.ready ? 'aktiv' : 'lädt …'}</b></div>
@@ -636,7 +636,7 @@
         <button class="menu-item" data-menu="open-files">${icon('folder', 15)} Nexora Dateien</button>
         <button class="menu-item" data-menu="open-settings">${icon('sliders', 15)} Einstellungen</button>
         <div class="menu-sep"></div>
-        <div class="menu-caption">NEXORA BROWSER ${esc(info ? info.version : '1.0.0')} // CHROMIUM ${esc(info ? info.chrome : '')}</div>
+        <div class="menu-caption">NEXORA BROWSER ${esc(info ? info.version : '1.0.1')} // CHROMIUM ${esc(info ? info.chrome : '')}</div>
         <button class="menu-item danger" data-menu="quit">${icon('power', 15)} Beenden</button>
       </div>`;
     }

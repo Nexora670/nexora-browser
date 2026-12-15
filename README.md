@@ -38,15 +38,16 @@ npm run dist:win
 
 Die Dateien liegen danach in `dist/`:
 
-- `Nexora-Browser-Setup-<Version>.exe` – Installer (Installationsordner wählbar, Verknüpfungen für Desktop und Startmenü)
+- `Nexora-Browser-Setup-<Version>.exe` – Installationsassistent mit Lizenzseite (MIT), Benutzer- und Ordnerauswahl, Verknüpfungen für Desktop und Startmenü sowie Deinstallation über „Apps & Features“
 - `Nexora-Browser-<Version>-portable.exe` – portable Variante ohne Installation
 - `win-unpacked\Nexora Browser.exe` – entpackte App
 
-Für Version 1.0.0 heißen die Dateien `Nexora-Browser-Setup-1.0.0.exe` und `Nexora-Browser-1.0.0-portable.exe`.
+Für Version 1.0.1 heißen die Dateien `Nexora-Browser-Setup-1.0.1.exe` und `Nexora-Browser-1.0.1-portable.exe`.
 
 Die Builds sind nicht signiert (kein Code-Signing-Zertifikat).
 Windows SmartScreen kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
-Fertige Releases liegen unter https://github.com/Nexora670/nexora-browser/releases.
+Das aktuelle Windows-Release liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.1.
+Alle Releases liegen unter https://github.com/Nexora670/nexora-browser/releases.
 
 ## Android-App
 
