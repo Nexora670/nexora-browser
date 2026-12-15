@@ -1,6 +1,6 @@
 # Nexora Browser
 
-Ein Desktop-Browser im Nexora-Stil (dunkles CRT-Terminal, Neon-Orange, VT323 + JetBrains Mono) auf Chromium-Basis.
+Ein Browser im Nexora-Stil (dunkles CRT-Terminal, Neon-Orange, VT323 + JetBrains Mono) auf Chromium-Basis: als Desktop-App (Electron) und als Android-App (WebView).
 Die Oberfläche ist an [nexora-neon-chi.vercel.app](https://nexora-neon-chi.vercel.app/) angelehnt.
 Der Werbeblocker nutzt die offenen Filterlisten von Brave.
 
@@ -48,6 +48,31 @@ Die Builds sind nicht signiert (kein Code-Signing-Zertifikat).
 Windows SmartScreen kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
 Fertige Releases liegen unter https://github.com/Nexora670/nexora-browser/releases.
 
+## Android-App
+
+Die Android-App ist ein eigener WebView-Browser mit Nexora-Startseite, Tabs, Adressleiste und Werbeblocker.
+Der Werbeblocker nutzt eine eingebaute Domain-Liste aus Brave Specific, Brave Social, EasyList und EasyPrivacy.
+Die Liste funktioniert offline und blockiert Werbe- und Tracker-Domains von anderen Seiten; die besuchte Seite selbst bleibt erlaubt.
+
+Voraussetzungen: JDK 17 und Android SDK mit Platform 36. Gradle installiert passende Build-Tools automatisch.
+
+```sh
+cd android
+./gradlew assembleRelease
+```
+
+Die APK liegt danach in `android/app/build/outputs/apk/release/`:
+`app-release.apk` mit Signatur, sonst `app-release-unsigned.apk`.
+Für eine signierte APK diese Umgebungsvariablen setzen:
+
+- `NEXORA_KEYSTORE` – Pfad zur Keystore-Datei
+- `NEXORA_KEYSTORE_PASSWORD` – Passwort des Keystores
+- `NEXORA_KEY_ALIAS` – Schlüsselname (Standard: `nexora`)
+- `NEXORA_KEY_PASSWORD` – Passwort des Schlüssels
+
+Ohne diese Variablen baut Gradle eine unsignierte APK.
+Die fertige APK liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.0-android.
+
 ## Tastenkürzel
 
 | Kürzel | Aktion |
@@ -89,6 +114,10 @@ src/fonts/                VT323 und JetBrains Mono (lokal, offline)
 assets/icon.svg           App-Icon als Vektorquelle (512 × 512, Schrift eingebettet)
 assets/icon.png           App-Icon als PNG (512 × 512, für Windows-Fenster nicht genutzt, Fallback für Linux/macOS)
 assets/icon.ico           App-Icon für Windows (16–256 px, mehrere Größen)
+android/                  Android-App (Java, WebView, Gradle)
+android/app/src/main/assets/start.html/.css/.js   Mobile Startseite
+android/app/src/main/assets/blocklist.txt         Werbe- und Tracker-Domains (offline)
+android/app/src/main/java/com/nexora/browser/MainActivity.java   Tabs, Adressleiste, Werbeblocker
 ```
 
 Das Fenster und die Taskleiste nutzen das eigene Nexora-Icon (orange Kachel mit dunklem „N“ in VT323), nicht das Electron-Standardicon.
@@ -105,7 +134,8 @@ Wie in Chrome kann `Zurück` nach der ersten Navigation nicht mehr zur Startseit
 
 ## Daten
 
-Alles liegt im Electron-Datenordner (`%APPDATA%\Nexora Browser` auf Windows):
+Auf Android speichert die App Cookies und Webseiten-Daten im App-Speicher; Favoriten und Einstellungen gibt es dort noch nicht.
+Auf dem Desktop liegt alles im Electron-Datenordner (`%APPDATA%\Nexora Browser` auf Windows):
 
 - `favorites.json` – Favoriten
 - `settings.json` – Scanlines und Akzentfarbe

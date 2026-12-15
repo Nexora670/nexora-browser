@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Neuer Tab — NEXORA</title>
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<div class="glow"></div>
+<div class="grid"></div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">NEXORA</span>
+      <span class="brand-ver">// start</span>
+    </div>
+    <div class="top-right">
+      <span class="clock" id="clock">--:--</span>
+      <span class="badge"><i class="dot"></i>BEREIT</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="terminal">
+      <div class="term-head">
+        <span class="term-dots"><i></i><i></i><i></i></span>
+        <span class="term-title">nexora@start — konsole</span>
+      </div>
+      <div class="term-body" id="boot"></div>
+    </section>
+
+    <h1 class="hero">NEXORA</h1>
+    <p class="tagline"><span class="slash">//</span> Ein Terminal für das Web <span class="slash">//</span></p>
+
+    <form class="search" action="https://search.brave.com/search" method="get" autocomplete="off">
+      <span class="prompt">nexora&nbsp;:~$</span>
+      <input id="q" name="q" type="text" spellcheck="false" autocomplete="off"
+             autocapitalize="off" placeholder="URL oder Suche …"
+             aria-label="Adresse oder Suche">
+      <button type="submit">LOS</button>
+    </form>
+
+    <section class="quick">
+      <div class="quick-head"><span class="quick-title">// SCHNELLZUGRIFF</span></div>
+      <div class="quick-grid">
+        <a class="qcard" href="https://brave.com/">
+          <span class="qmark" style="--c:#ff6b1a">B</span>
+          <span class="qname">Brave</span>
+          <span class="qhost">brave.com</span>
+        </a>
+        <a class="qcard" href="https://github.com/">
+          <span class="qmark" style="--c:#4dd0ff">G</span>
+          <span class="qname">GitHub</span>
+          <span class="qhost">github.com</span>
+        </a>
+        <a class="qcard" href="https://de.wikipedia.org/">
+          <span class="qmark" style="--c:#7dff9b">W</span>
+          <span class="qname">Wikipedia</span>
+          <span class="qhost">de.wikipedia.org</span>
+        </a>
+        <a class="qcard" href="https://www.youtube.com/">
+          <span class="qmark" style="--c:#ff5c8a">Y</span>
+          <span class="qname">YouTube</span>
+          <span class="qhost">youtube.com</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="hints">
+      <span><kbd>Tipp</kbd> Adresse eingeben</span>
+      <span><kbd>Tab</kbd> neue Tabs oben</span>
+      <span><kbd>Schild</kbd> Block-Zähler</span>
+    </div>
+  </main>
+
+  <footer class="ticker"><div class="ticker-track" id="ticker"></div></footer>
+</div>
+<div class="crt-overlay"></div>
+<script src="start.js"></script>
+</body>
+</html>

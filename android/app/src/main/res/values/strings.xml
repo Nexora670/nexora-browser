@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nexora Browser</string>
+    <string name="brand">NEXORA</string>
+    <string name="address_hint">URL oder Suche</string>
+    <string name="prompt">nexora :~$</string>
+</resources>
