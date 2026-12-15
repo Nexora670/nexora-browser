@@ -43,6 +43,10 @@ contextBridge.exposeInMainWorld('nexora', {
     set: (patch) => ipcRenderer.invoke('settings:set', patch),
   },
 
+  browser: {
+    openDefaultSettings: () => ipcRenderer.invoke('browser:open-default-settings'),
+  },
+
   files: {
     refresh: () => ipcRenderer.invoke('files:refresh'),
     import: () => ipcRenderer.invoke('files:import'),

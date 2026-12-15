@@ -23,7 +23,7 @@ Das Projekt wurde von der Freebuff-Vorlage **Blank website** gestartet und zu ei
   - **Tabs** – alle offenen Tabs.
   - **Favoriten** – gespeicherte Seiten, bearbeitbar.
   - **Dateien (Nexora Dateien)** – lokaler Ordner `Nexora Dateien` im App-Datenverzeichnis. Dateien hinzufügen, öffnen, im Explorer zeigen, in den Papierkorb verschieben. Dazu die Downloads der Sitzung.
-  - **Optionen** – CRT-Scanlines an/aus, sechs Akzentfarben, Systeminfo.
+  - **Optionen** – CRT-Scanlines an/aus, sechs Akzentfarben, Standardbrowser (Windows), Systeminfo.
 - **Startseite** (Neuer Tab) im Nexora-Look: Startkonsole, großer NEXORA-Schriftzug, Suche, Schnellzugriff auf Favoriten, Tastenhinweise, Laufschrift.
 - **Schutzschild** (Werbeblocker) mit Zähler pro Tab und Popup mit Quellen.
 - **Eigene Fehlerseite** im Nexora-Stil, wenn eine Seite nicht erreichbar ist (`src/error.html`, lokal, ohne Inline-Skripte).
@@ -42,12 +42,23 @@ Die Dateien liegen danach in `dist/`:
 - `Nexora-Browser-<Version>-portable.exe` – portable Variante ohne Installation
 - `win-unpacked\Nexora Browser.exe` – entpackte App
 
-Für Version 1.0.1 heißen die Dateien `Nexora-Browser-Setup-1.0.1.exe` und `Nexora-Browser-1.0.1-portable.exe`.
+Für Version 1.0.2 heißen die Dateien `Nexora-Browser-Setup-1.0.2.exe` und `Nexora-Browser-1.0.2-portable.exe`.
 
 Die Builds sind nicht signiert (kein Code-Signing-Zertifikat).
 Windows SmartScreen kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
-Das aktuelle Windows-Release liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.1.
+Das aktuelle Windows-Release liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.2.
 Alle Releases liegen unter https://github.com/Nexora670/nexora-browser/releases.
+
+## Standardbrowser unter Windows
+
+Nexora Browser trägt sich beim Start und über den Installer als Browser-Kandidat für `http` und `https` ein (ohne Dateizuordnungen zu ändern).
+Windows 10 und 11 erlauben keinen stillen Wechsel des Standardbrowsers.
+Deshalb öffnet **Optionen → Standardbrowser → Festlegen** die Windows-Einstellungen für Standard-Apps; dort **Nexora Browser** als Standardbrowser auswählen.
+Ist Nexora schon Standardbrowser, zeigt das Feld **AKTIV**.
+Die installierte Version nutzt je nach Installation (nur dieser Benutzer oder alle Benutzer) `HKCU` oder `HKLM`; die portable Version trägt sich unter `HKCU` ein.
+Beim Deinstallieren werden die Einträge wieder entfernt; eine portable Kopie trägt sich bei ihrem nächsten Start erneut ein.
+Wird Nexora für alle Benutzer installiert, löscht der Installer alte `HKCU`-Einträge, damit keine portable Kopie dazwischenfunkt.
+Links aus anderen Programmen öffnen sich in Nexora als neue Tabs; läuft Nexora schon, wird das Fenster in den Vordergrund geholt.
 
 ## Android-App
 
@@ -120,6 +131,7 @@ Schlägt der Download fehl, nutzt der Browser den alten Cache oder die eingebaut
 
 ```
 electron/main.js          Hauptprozess: Fenster, Tabs (WebContentsView), Werbeblocker, Dateien, Downloads, IPC
+electron/default-browser.js  Windows-Registrierung als Browser-Kandidat, Standardbrowser-Erkennung, URL-Argumente
 electron/preload.js       Brücke für den Browser-Rahmen (window.nexora)
 electron/page-preload.js  Brücke für die Startseite (window.nexoraPage)
 src/index.html            Browser-Rahmen (Titelleiste, Tabs, Adressleiste, Seitenleiste, Statuszeile)
@@ -132,6 +144,7 @@ src/fonts/                VT323 und JetBrains Mono (lokal, offline)
 assets/icon.svg           App-Icon als Vektorquelle (512 × 512, Schrift eingebettet)
 assets/icon.png           App-Icon als PNG (512 × 512, für Windows-Fenster nicht genutzt, Fallback für Linux/macOS)
 assets/icon.ico           App-Icon für Windows (16–256 px, mehrere Größen)
+build/installer.nsh       NSIS: Browser-Einträge bei Installation und Deinstallation
 android/                  Android-App (Java, WebView, Gradle)
 android/app/src/main/assets/start.html/.css/.js   Mobile Startseite
 android/app/src/main/assets/error.html            Fehlerseite (Seite nicht erreichbar)
@@ -161,6 +174,11 @@ Auf dem Desktop liegt alles im Electron-Datenordner (`%APPDATA%\Nexora Browser` 
 - `settings.json` – Scanlines und Akzentfarbe
 - `blocker-engine.bin` – zwischengespeicherte Filterlisten
 - `Nexora Dateien\` – lokaler Dateiordner
+
+Unter Windows kommen als Browser-Kandidat dazu (nur `http`/`https`, keine Dateizuordnungen):
+`HKCU\Software\Clients\StartMenuInternet\Nexora Browser`, `HKCU\Software\Classes\NexoraBrowserHTML` und `HKCU\Software\RegisteredApplications` mit dem Wert `Nexora Browser`.
+Bei einer Installation für alle Benutzer liegen dieselben Einträge unter `HKLM`.
+Die portable Version schreibt nur nach `HKCU`; diese Einträge lassen sich nach dem Löschen der portablen Datei mit `reg delete` entfernen.
 
 ## Prüfen
 

@@ -7,6 +7,12 @@ const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, dialog, Me
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
+const {
+  ensureWindowsBrowserRegistration,
+  extractBrowserUrls,
+  getDefaultAppsSettingsUrl,
+  isWindowsDefaultBrowser,
+} = require('./default-browser');
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -82,6 +88,13 @@ const adblock = { ready: false, error: null, totalBlocked: 0, blocker: null };
 
 const downloads = [];
 let downloadSeq = 0;
+
+let browserStatus = {
+  supported: process.platform === 'win32',
+  canRegister: false,
+  isDefault: false,
+};
+let lastBrowserRefreshAt = 0;
 
 const STATE_DELAY = 30;
 let stateTimer = null;
@@ -476,6 +489,30 @@ function serializeTab(tab) {
   };
 }
 
+function getBrowserExecutablePath() {
+  const portable = String(process.env.PORTABLE_EXECUTABLE_FILE || '').trim().replace(/^"|"$/g, '');
+  if (portable && path.isAbsolute(portable)) return portable;
+  return process.execPath;
+}
+
+function refreshBrowserStatus({ broadcast = false, throttle = false } = {}) {
+  const now = Date.now();
+  if (throttle && now - lastBrowserRefreshAt < 1000) return;
+  lastBrowserRefreshAt = now;
+  const supported = process.platform === 'win32';
+  const next = {
+    supported,
+    canRegister: supported && app.isPackaged,
+    isDefault: supported ? isWindowsDefaultBrowser() : false,
+  };
+  const changed =
+    next.supported !== browserStatus.supported ||
+    next.canRegister !== browserStatus.canRegister ||
+    next.isDefault !== browserStatus.isDefault;
+  browserStatus = next;
+  if (broadcast && changed) broadcastState();
+}
+
 function getState() {
   return {
     tabs: tabOrder.map((id) => tabs.get(id)).filter(Boolean).map(serializeTab),
@@ -490,6 +527,7 @@ function getState() {
       listsUrl: BRAVE_LISTS_URL,
     },
     window: { maximized: !!(win && !win.isDestroyed() && win.isMaximized()) },
+    browser: { ...browserStatus },
   };
 }
 
@@ -1059,6 +1097,21 @@ function registerIpc() {
     };
   });
 
+  ipcMain.handle('browser:open-default-settings', async (event) => {
+    if (!fromChrome(event) || process.platform !== 'win32') return { ok: false, error: 'not-supported' };
+    if (!app.isPackaged) return { ok: false, error: 'not-packaged' };
+    try {
+      const registration = ensureWindowsBrowserRegistration(getBrowserExecutablePath());
+      refreshBrowserStatus({ broadcast: true });
+      const url = getDefaultAppsSettingsUrl(registration.scope || 'HKCU');
+      await shell.openExternal(url);
+      return { ok: true, url };
+    } catch (error) {
+      log('open default browser settings failed:', error.message);
+      return { ok: false, error: error.message };
+    }
+  });
+
   ipcMain.handle('tabs:create', (event, url) => {
     if (!fromChrome(event)) return null;
     const tab = createTab(typeof url === 'string' && url.trim() ? url : undefined, { activate: true });
@@ -1270,6 +1323,7 @@ function createWindow() {
   win.on('maximize', sendWindowState);
   win.on('unmaximize', sendWindowState);
   win.on('restore', sendWindowState);
+  win.on('focus', () => refreshBrowserStatus({ broadcast: true, throttle: true }));
 
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -1299,10 +1353,18 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (!win || win.isDestroyed()) return;
+  const pendingLaunchUrls = extractBrowserUrls(process.argv);
+
+  app.on('second-instance', (_event, commandLine) => {
+    const urls = extractBrowserUrls(commandLine);
+    if (!win || win.isDestroyed()) {
+      pendingLaunchUrls.push(...urls);
+      return;
+    }
     if (win.isMinimized()) win.restore();
+    if (!win.isVisible()) win.show();
     win.focus();
+    for (const url of urls) createTab(url, { activate: true });
   });
 
   // Own taskbar identity on Windows (uses the window icon from assets/icon.ico).
@@ -1316,8 +1378,21 @@ if (!gotLock) {
     watchFilesDir();
     registerIpc();
     setupSession();
+    if (process.platform === 'win32' && app.isPackaged) {
+      try {
+        ensureWindowsBrowserRegistration(getBrowserExecutablePath());
+      } catch (error) {
+        log('browser registration failed:', error.message);
+      }
+    }
+    refreshBrowserStatus();
     createWindow();
-    createTab(undefined, { activate: true });
+    const launchUrls = pendingLaunchUrls.splice(0);
+    if (launchUrls.length) {
+      for (const url of launchUrls) createTab(url, { activate: true });
+    } else {
+      createTab(undefined, { activate: true });
+    }
     initAdblock();
   });
 

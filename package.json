@@ -1,14 +1,14 @@
 {
   "name": "nexora-browser",
   "productName": "Nexora Browser",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Nexora Browser – ein Terminal-Browser im Nexora-Stil auf Chromium-Basis (Electron) mit Werbeblocker auf Basis der Brave-Filterlisten.",
   "main": "electron/main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "check": "node --check electron/main.js && node --check electron/preload.js && node --check electron/page-preload.js && node --check src/app.js && node --check src/start.js && node --check src/error.js",
+    "check": "node --check electron/main.js && node --check electron/preload.js && node --check electron/page-preload.js && node --check electron/default-browser.js && node --check src/app.js && node --check src/start.js && node --check src/error.js",
     "dist:win": "electron-builder --win --x64"
   },
   "author": "Nexora670",

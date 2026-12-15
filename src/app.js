@@ -522,14 +522,19 @@
   }
 
   function settingsSignature() {
-    // Only rebuild the settings panel for real setting/adblock-status changes, not for every blocked request.
-    return JSON.stringify([S.settings, S.adblock.ready, S.adblock.error]);
+    // Only rebuild the settings panel for real setting/adblock/browser-status changes, not for every blocked request.
+    return JSON.stringify([
+      S.settings,
+      S.adblock.ready,
+      S.adblock.error,
+      S.browser ? [!!S.browser.supported, !!S.browser.canRegister, !!S.browser.isDefault] : null,
+    ]);
   }
 
   function renderSettingsPanel() {
     if (!S) return;
     settingsKey = settingsSignature();
-    el.panelMeta.textContent = `nexora v${info ? info.version : '1.0.1'}`;
+    el.panelMeta.textContent = `nexora v${info ? info.version : '1.0.2'}`;
     const scan = !!S.settings.scanlines;
     const accentKey = S.settings.accent;
     const swatches = Object.entries(ACCENTS)
@@ -540,7 +545,19 @@
       .join('');
     const ad = S.adblock || {};
     const listNames = (ad.lists || []).join(', ');
+    const browser = S.browser || {};
+    const browserCard = browser.supported
+      ? `<div class="sec-label">STANDARDBROWSER</div>
+        <div class="set-card">
+          <div>
+            <div class="set-name">Standardbrowser${browser.isDefault ? ' <span class="set-badge">AKTIV</span>' : ''}</div>
+            <div class="set-desc">${browser.isDefault ? 'Nexora Browser ist als Standardbrowser eingetragen.' : browser.canRegister ? 'In den Windows-Einstellungen Nexora Browser als Standardbrowser auswählen.' : 'Nur in der installierten oder portablen Version verfügbar.'}</div>
+          </div>
+          <button class="btn ${browser.isDefault ? '' : 'primary'} sm" data-action="set-default-browser" ${browser.canRegister ? '' : 'disabled'}>${browser.isDefault ? 'Ändern' : 'Festlegen'}</button>
+        </div>`
+      : '';
     el.panelBody.innerHTML = `
+      ${browserCard}
       <div class="sec-label">DARSTELLUNG</div>
       <div class="set-card">
         <div>
@@ -553,7 +570,7 @@
       <div class="swatches">${swatches}</div>
       <div class="sec-label">SYSTEM</div>
       <div class="info-card">
-        <div class="info-row"><span>Browser</span><b>Nexora ${esc(info ? info.version : '1.0.1')}</b></div>
+        <div class="info-row"><span>Browser</span><b>Nexora ${esc(info ? info.version : '1.0.2')}</b></div>
         <div class="info-row"><span>Engine</span><b>Chromium ${esc(info ? info.chrome : '')}</b></div>
         <div class="info-row"><span>Laufzeit</span><b>Electron ${esc(info ? info.electron : '')}</b></div>
         <div class="info-row"><span>Werbeblocker</span><b class="${ad.error ? '' : 'ok'}">${ad.error ? 'nicht geladen' : ad.ready ? 'aktiv' : 'lädt …'}</b></div>
@@ -636,7 +653,7 @@
         <button class="menu-item" data-menu="open-files">${icon('folder', 15)} Nexora Dateien</button>
         <button class="menu-item" data-menu="open-settings">${icon('sliders', 15)} Einstellungen</button>
         <div class="menu-sep"></div>
-        <div class="menu-caption">NEXORA BROWSER ${esc(info ? info.version : '1.0.1')} // CHROMIUM ${esc(info ? info.chrome : '')}</div>
+        <div class="menu-caption">NEXORA BROWSER ${esc(info ? info.version : '1.0.2')} // CHROMIUM ${esc(info ? info.chrome : '')}</div>
         <button class="menu-item danger" data-menu="quit">${icon('power', 15)} Beenden</button>
       </div>`;
     }
@@ -781,6 +798,12 @@
       case 'toggle-scanlines':
         if (S) N.settings.set({ scanlines: !S.settings.scanlines });
         break;
+      case 'set-default-browser': {
+        const result = N.browser ? await N.browser.openDefaultSettings() : null;
+        if (result && result.ok) showToast('Windows-Einstellungen geöffnet');
+        else showToast('Windows-Einstellungen konnten nicht geöffnet werden', 'err');
+        break;
+      }
       default:
         break;
     }
