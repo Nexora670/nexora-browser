@@ -8,14 +8,60 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "check": "node --check electron/main.js && node --check electron/preload.js && node --check electron/page-preload.js && node --check src/app.js && node --check src/start.js && node --check src/error.js"
+    "check": "node --check electron/main.js && node --check electron/preload.js && node --check electron/page-preload.js && node --check src/app.js && node --check src/start.js && node --check src/error.js",
+    "dist:win": "electron-builder --win --x64"
   },
-  "author": "",
+  "author": "Nexora670",
   "license": "MIT",
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.nexora.browser",
+    "productName": "Nexora Browser",
+    "copyright": "Copyright © 2026 Nexora670",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nexora Browser",
+      "artifactName": "Nexora-Browser-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Nexora-Browser-${version}-portable.${ext}"
+    }
   }
 }

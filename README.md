@@ -29,6 +29,23 @@ Das Projekt wurde von der Freebuff-Vorlage **Blank website** gestartet und zu ei
 - **Eigene Fehlerseite** im Nexora-Stil, wenn eine Seite nicht erreichbar ist (`src/error.html`, lokal, ohne Inline-Skripte).
 - **Kontextmenü** auf Webseiten (Kopieren, Einfügen, Link in neuem Tab öffnen, Link kopieren).
 
+## Windows-Release bauen
+
+```sh
+npm install
+npm run dist:win
+```
+
+Die Dateien liegen danach in `dist/`:
+
+- `Nexora-Browser-Setup-1.0.0.exe` – Installer (Installationsordner wählbar, Verknüpfungen für Desktop und Startmenü)
+- `Nexora-Browser-1.0.0-portable.exe` – portable Variante ohne Installation
+- `win-unpacked\Nexora Browser.exe` – entpackte App
+
+Die Builds sind nicht signiert (kein Code-Signing-Zertifikat).
+Windows SmartScreen kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
+Fertige Releases liegen unter https://github.com/Nexora670/nexora-browser/releases.
+
 ## Tastenkürzel
 
 | Kürzel | Aktion |
@@ -74,8 +91,8 @@ assets/icon.ico           App-Icon für Windows (16–256 px, mehrere Größen)
 
 Das Fenster und die Taskleiste nutzen das eigene Nexora-Icon (orange Kachel mit dunklem „N“ in VT323), nicht das Electron-Standardicon.
 Unter Windows kommt `assets/icon.ico` zum Einsatz, sonst `assets/icon.png`.
+Der Windows-Build (`npm run dist:win`) setzt `assets/icon.ico` als Icon der `.exe` und der Verknüpfungen.
 Solange die App über `npm start` mit `electron.exe` läuft, trägt nur diese Datei noch das Electron-Icon (z. B. im Task-Manager).
-Ein fertig gepacktes Programm (`.exe`) bekommt das Icon, sobald der Packager `assets/icon.ico` als App-Icon gesetzt bekommt; ein Packager ist noch nicht eingerichtet.
 
 ## Verhalten der Startseite
 
