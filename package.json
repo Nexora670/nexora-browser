@@ -30,8 +30,7 @@
     "files": [
       "electron/**/*",
       "src/**/*",
-      "assets/**/*",
-      "package.json"
+      "assets/**/*"
     ],
     "asar": true,
     "win": {

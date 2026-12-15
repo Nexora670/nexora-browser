@@ -38,9 +38,11 @@ npm run dist:win
 
 Die Dateien liegen danach in `dist/`:
 
-- `Nexora-Browser-Setup-1.0.0.exe` – Installer (Installationsordner wählbar, Verknüpfungen für Desktop und Startmenü)
-- `Nexora-Browser-1.0.0-portable.exe` – portable Variante ohne Installation
+- `Nexora-Browser-Setup-<Version>.exe` – Installer (Installationsordner wählbar, Verknüpfungen für Desktop und Startmenü)
+- `Nexora-Browser-<Version>-portable.exe` – portable Variante ohne Installation
 - `win-unpacked\Nexora Browser.exe` – entpackte App
+
+Für Version 1.0.0 heißen die Dateien `Nexora-Browser-Setup-1.0.0.exe` und `Nexora-Browser-1.0.0-portable.exe`.
 
 Die Builds sind nicht signiert (kein Code-Signing-Zertifikat).
 Windows SmartScreen kann beim ersten Start warnen: „Weitere Informationen“ → „Trotzdem ausführen“.
@@ -115,6 +117,10 @@ Alles liegt im Electron-Datenordner (`%APPDATA%\Nexora Browser` auf Windows):
 ```sh
 npm run check   # Syntaxprüfung aller JS-Dateien
 ```
+
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE).
 
 ## Bekannte Grenzen
 
