@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Seite nicht erreichbar — NEXORA</title>
+<style>
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('fonts/JetBrainsMono.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'VT323';
+  src: url('fonts/VT323.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --bg: #0b0908;
+  --panel: #13100d;
+  --line: rgba(255, 196, 150, 0.14);
+  --text: #f4ebe0;
+  --dim: #b5a595;
+  --faint: #7f7062;
+  --accent: #ff6b1a;
+  --accent-rgb: 255, 107, 26;
+  --ok: #7dff9b;
+  --font-ui: 'JetBrains Mono', monospace;
+  --font-display: 'VT323', monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  background:
+    radial-gradient(700px 380px at 50% -10%, rgba(var(--accent-rgb), 0.22), transparent 65%),
+    radial-gradient(500px 320px at 90% 110%, rgba(255, 179, 71, 0.06), transparent 60%);
+}
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--panel);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.mark {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--accent), #ffb347);
+  color: #170b04;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  padding-top: 2px;
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.45);
+}
+.name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+.code {
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+  margin: 0 0 10px;
+  color: #fff8f0;
+  text-shadow: 0 0 16px rgba(var(--accent-rgb), 0.5), 0 0 42px rgba(var(--accent-rgb), 0.25);
+}
+p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--dim);
+  margin: 0 0 14px;
+}
+.url {
+  display: block;
+  padding: 9px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--text);
+  word-break: break-all;
+  margin-bottom: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+button {
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  color: var(--accent);
+}
+.btn {
+  background: #17130f;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  text-decoration: none;
+}
+.hint {
+  margin-top: 16px;
+  font-size: 9px;
+  color: var(--faint);
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span class="mark">N</span><span class="name">NEXORA</span></div>
+  <div class="code">// SIGNAL VERLOREN</div>
+  <h1>Seite nicht erreichbar</h1>
+  <p id="desc">Die Verbindung wurde unterbrochen.</p>
+  <span class="url" id="url">—</span>
+  <div class="actions">
+    <button id="retry" type="button">ERNEUT VERSUCHEN</button>
+    <a class="btn" href="start.html">ZUR STARTSEITE</a>
+  </div>
+  <div class="hint">Prüfe die Adresse und deine Verbindung.</div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var url = params.get('url') || '';
+  var desc = params.get('desc') || 'Die Verbindung wurde unterbrochen.';
+  document.getElementById('url').textContent = url || '—';
+  document.getElementById('desc').textContent = desc;
+  document.getElementById('retry').addEventListener('click', function () {
+    if (url) {
+      location.href = url;
+    }
+  });
+})();
+</script>
+</body>
+</html>

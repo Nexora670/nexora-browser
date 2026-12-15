@@ -71,7 +71,24 @@ Für eine signierte APK diese Umgebungsvariablen setzen:
 - `NEXORA_KEY_PASSWORD` – Passwort des Schlüssels
 
 Ohne diese Variablen baut Gradle eine unsignierte APK.
-Die fertige APK liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.0-android.
+
+Keystore einmalig erzeugen (Beispiel):
+
+```sh
+mkdir -p "$HOME/.nexora-android"
+keytool -genkeypair -v -keystore "$HOME/.nexora-android/nexora-release.keystore" \
+  -alias nexora -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Keystore und Passwörter sicher aufbewahren. Updates müssen mit demselben Schlüssel signiert werden.
+Die fertige APK liegt unter https://github.com/Nexora670/nexora-browser/releases/tag/v1.0.1-android.
+
+### Android-Grenzen
+
+- Favoriten, Einstellungen und Downloads fehlen noch.
+- Die App nutzt die System-WebView. Ein aktuelles Android-System-WebView wird empfohlen.
+- Der Werbeblocker arbeitet auf Domain-Ebene, nicht mit den vollen Filterregeln des Desktop-Browsers.
+- Die APK ist nicht im Play Store. Die Installation erfolgt über „Unbekannte Quellen“.
 
 ## Tastenkürzel
 
@@ -116,7 +133,9 @@ assets/icon.png           App-Icon als PNG (512 × 512, für Windows-Fenster nic
 assets/icon.ico           App-Icon für Windows (16–256 px, mehrere Größen)
 android/                  Android-App (Java, WebView, Gradle)
 android/app/src/main/assets/start.html/.css/.js   Mobile Startseite
+android/app/src/main/assets/error.html            Fehlerseite (Seite nicht erreichbar)
 android/app/src/main/assets/blocklist.txt         Werbe- und Tracker-Domains (offline)
+android/tools/gen-blocklist.js                    Erzeugt die Domain-Liste neu
 android/app/src/main/java/com/nexora/browser/MainActivity.java   Tabs, Adressleiste, Werbeblocker
 ```
 

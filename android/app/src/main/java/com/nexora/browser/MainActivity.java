@@ -3,7 +3,6 @@ package com.nexora.browser;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -12,6 +11,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Message;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -20,6 +20,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -52,12 +53,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class MainActivity extends Activity {
 
     private static final String START_URL = "file:///android_asset/start.html";
+    private static final String ERROR_URL = "file:///android_asset/error.html";
     private static final String SEARCH_URL = "https://search.brave.com/search?q=";
     private static final int MAX_TABS = 10;
 
     private final List<Tab> tabs = new ArrayList<>();
     private volatile Set<String> blockedHosts = Collections.emptySet();
     private volatile boolean adblockReady = false;
+    private volatile String adblockState = "filter lädt";
     private int activeIndex = -1;
 
     private LinearLayout tabStrip;
@@ -75,6 +78,7 @@ public class MainActivity extends Activity {
         WebView webView;
         String title = "Neuer Tab";
         String url = "";
+        String errorUrl = "";
         boolean isStart = true;
         final AtomicInteger blocked = new AtomicInteger();
     }
@@ -117,6 +121,7 @@ public class MainActivity extends Activity {
     private void loadBlocklist() {
         new Thread(() -> {
             Set<String> hosts = new HashSet<>();
+            boolean loaded = false;
             try (InputStream in = getAssets().open("blocklist.txt");
                  BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
                 String line;
@@ -126,19 +131,25 @@ public class MainActivity extends Activity {
                         hosts.add(line);
                     }
                 }
+                loaded = true;
             } catch (Exception ignored) {
                 // Without a list the browser still works; the shield stays at zero.
             }
-            blockedHosts = Collections.unmodifiableSet(hosts);
-            adblockReady = true;
+            if (loaded && !hosts.isEmpty()) {
+                blockedHosts = Collections.unmodifiableSet(hosts);
+                adblockReady = true;
+                adblockState = "filter aktiv";
+            } else {
+                adblockState = "filter fehlt";
+            }
             mainHandler.post(this::updateStatus);
         }, "nexora-blocklist").start();
     }
 
-    private void newTab() {
+    private Tab addTab() {
         if (tabs.size() >= MAX_TABS) {
             toast("Maximal " + MAX_TABS + " Tabs");
-            return;
+            return null;
         }
         Tab tab = new Tab();
         tab.webView = createWebView(tab);
@@ -146,8 +157,15 @@ public class MainActivity extends Activity {
         contentContainer.addView(tab.webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setActiveTab(tabs.size() - 1);
-        tab.webView.loadUrl(START_URL);
         renderTabs();
+        return tab;
+    }
+
+    private void newTab() {
+        Tab tab = addTab();
+        if (tab != null) {
+            tab.webView.loadUrl(START_URL);
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -165,7 +183,7 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        settings.setSupportMultipleWindows(false);
+        settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -189,6 +207,18 @@ public class MainActivity extends Activity {
                     renderTabs();
                 }
             }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                Tab created = addTab();
+                if (created == null) {
+                    return false;
+                }
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(created.webView);
+                resultMsg.sendToTarget();
+                return true;
+            }
         });
         return webView;
     }
@@ -207,10 +237,13 @@ public class MainActivity extends Activity {
             if (scheme.equals("http") || scheme.equals("https")) {
                 return false;
             }
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            } catch (ActivityNotFoundException ignored) {
-                toast("Kein Programm für diesen Link");
+            if (scheme.equals("mailto") || scheme.equals("tel") || scheme.equals("sms")
+                    || scheme.equals("geo") || scheme.equals("market")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                    toast("Kein Programm für diesen Link");
+                }
             }
             return true;
         }
@@ -233,11 +266,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
-            tab.url = url == null ? "" : url;
-            tab.isStart = tab.url.startsWith(START_URL);
-            if (tab.isStart) {
-                tab.title = "Neuer Tab";
-            }
+            updateTabFromUrl(tab, url);
             if (tab == activeTab()) {
                 progress.setVisibility(View.VISIBLE);
                 progress.setProgress(0);
@@ -251,8 +280,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView view, String url) {
-            tab.url = url == null ? "" : url;
-            tab.isStart = tab.url.startsWith(START_URL);
+            updateTabFromUrl(tab, url);
             if (tab == activeTab()) {
                 progress.setVisibility(View.INVISIBLE);
                 if (!omnibox.hasFocus()) {
@@ -273,10 +301,65 @@ public class MainActivity extends Activity {
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-            if (request.isForMainFrame() && tab == activeTab()) {
+            if (!request.isForMainFrame()) {
+                return;
+            }
+            String failedUrl = request.getUrl().toString();
+            if (failedUrl.startsWith(ERROR_URL)) {
+                return;
+            }
+            String description = error.getDescription() == null
+                    ? "Unbekannter Fehler"
+                    : error.getDescription().toString();
+            tab.errorUrl = failedUrl;
+            if (tab == activeTab()) {
                 progress.setVisibility(View.INVISIBLE);
                 updateNavButtons();
             }
+            view.loadUrl(ERROR_URL + "?url=" + Uri.encode(failedUrl) + "&desc=" + Uri.encode(description));
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            mainHandler.post(() -> {
+                int index = tabs.indexOf(tab);
+                if (index < 0) {
+                    return;
+                }
+                tabs.remove(index);
+                contentContainer.removeView(tab.webView);
+                tab.webView.destroy();
+                if (tabs.isEmpty()) {
+                    activeIndex = -1;
+                    newTab();
+                } else {
+                    if (index < activeIndex) {
+                        activeIndex--;
+                    }
+                    if (activeIndex >= tabs.size()) {
+                        activeIndex = tabs.size() - 1;
+                    }
+                    setActiveTab(activeIndex);
+                }
+                toast("WebView neu gestartet");
+            });
+            return true;
+        }
+    }
+
+    private void updateTabFromUrl(Tab tab, String url) {
+        boolean isErrorPage = url != null && url.startsWith(ERROR_URL);
+        if (isErrorPage && !TextUtils.isEmpty(tab.errorUrl)) {
+            tab.url = tab.errorUrl;
+            tab.isStart = false;
+            tab.title = "Seite nicht erreichbar";
+            return;
+        }
+        tab.url = url == null ? "" : url;
+        tab.isStart = tab.url.startsWith(START_URL);
+        tab.errorUrl = "";
+        if (tab.isStart) {
+            tab.title = "Neuer Tab";
         }
     }
 
@@ -492,19 +575,24 @@ public class MainActivity extends Activity {
     private void updateStatus() {
         Tab tab = activeTab();
         int index = activeIndex + 1;
-        String filter = adblockReady ? "filter aktiv" : "filter lädt";
         statusBar.setText("kern ok · tab " + index + "/" + tabs.size()
-                + " · schild " + (tab == null ? 0 : tab.blocked.get()) + " · " + filter);
+                + " · schild " + (tab == null ? 0 : tab.blocked.get()) + " · " + adblockState);
     }
 
     private void showShieldDialog() {
         Tab tab = activeTab();
         int count = tab == null ? 0 : tab.blocked.get();
+        String message;
+        if (adblockReady) {
+            message = count + " Werbung & Tracker auf diesem Tab blockiert.\n\n"
+                    + "Filter: Brave Specific, Brave Social, EasyList, EasyPrivacy\n\n"
+                    + "Die Listen sind in der App gespeichert und funktionieren offline.";
+        } else {
+            message = "Der Filter wird noch geladen oder konnte nicht geladen werden.";
+        }
         new AlertDialog.Builder(this)
-                .setTitle("SCHUTZSCHILD AKTIV")
-                .setMessage(count + " Werbung & Tracker auf diesem Tab blockiert.\n\n"
-                        + "Filter: Brave Specific, Brave Social, EasyList, EasyPrivacy\n\n"
-                        + "Die Listen sind in der App gespeichert und funktionieren offline.")
+                .setTitle(adblockReady ? "SCHUTZSCHILD AKTIV" : "SCHUTZSCHILD")
+                .setMessage(message)
                 .setPositiveButton("OK", null)
                 .show();
     }
